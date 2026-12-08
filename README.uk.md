@@ -68,8 +68,10 @@ Bluetooth-плеєром, так само як з Android-телефоном.
 ## Що потрібно
 
 - BMW з **оригінальним NBT** (не NBT Evo, не CIC).
-- **SSH root-доступ** до NBT (його треба один раз відкрити, наприклад FeatureInstaller або через debug-UART:
-  [інструкція](https://github.com/valinet/nbt-android-auto/blob/main/docs/SSH-ACCESS-SERIAL.md)).
+- **SSH root-доступ** до NBT. З заводу він закритий, і його треба один раз відкрити. Один із методів: через
+  debug-порт (UART) на платі Jacinto магнітоли,
+  [інструкція](https://github.com/valinet/nbt-android-auto/blob/main/docs/SSH-ACCESS-SERIAL.md) (автором цього
+  репозиторію не протестовано). Є ще багато інших методів відкриття SSH на NBT.
 - Ноутбук з Windows і **ENET-кабелем** (NBT відповідає на `169.254.199.99`), запалювання ввімкнене.
 - [PuTTY](https://www.putty.org/) (`putty.exe` і `plink.exe`) і [Python 3](https://www.python.org/downloads/).
 
@@ -134,7 +136,7 @@ cd /fs/sda0/opt/conn/lib && mv -f iofs-mediabt.so.new iofs-mediabt.so && cksum i
   перезаписується; друге ім'я зберігає оригінал.
 - Оригінал лишається поруч як `iofs-mediabt.so.orig`.
 
-Потім перезапусти магнітолу: потримай кнопку живлення iDrive приблизно 30 с або зроби діагностичний reset блока.
+Потім перезапусти магнітолу (див. [Перезапуск магнітоли](#перезапуск-магнітоли)).
 
 ## 5. Перевірка
 
@@ -153,15 +155,29 @@ iPod-драйвер усе одно знаходить iPhone (`/fs/btipod` є �
 mount -uw /fs/sda0 && cd /fs/sda0/opt/conn/lib && cp iofs-mediabt.so.orig iofs-mediabt.so.new && chmod 775 iofs-mediabt.so.new && mv -f iofs-mediabt.so.new iofs-mediabt.so && cksum iofs-mediabt.so; cd /; mount -ur /fs/sda0
 ```
 
-Має вивести `658015005`, потім рестарт магнітоли. Якщо файлу `.orig` нема: `python patch_mediabt.py
+Має вивести `658015005`, потім [перезапусти магнітолу](#перезапуск-магнітоли). Якщо файлу `.orig` нема: `python patch_mediabt.py
 iofs-mediabt-noiap.so --revert` знову робить оригінал з патченого файлу. Оновлення софту NBT (I-Stufe) теж повертає
 оригінал; тоді патч треба поставити заново.
 
-## Подяки
+## Перезапуск магнітоли
 
-- [JayJay3071/nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto): з'ясував, як NBT вирішує
-  «iPod через Bluetooth» (`iap status` в описі пристрою від драйвера Bluetooth-аудіо).
-- [valinet/nbt-android-auto](https://github.com/valinet/nbt-android-auto): SSH через debug-UART і багато знань про NBT.
+Ніколи не використовуй на NBT `shutdown`: на деяких блоках після нього магнітола не запускалася, поки не відключили
+акумулятор.
+
+**Через SSH**, якщо встановлено пакет [nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto) (або його
+[форк від valinet](https://github.com/valinet/nbt-android-auto)): у ньому є програма `nbt_reset`, і він зберігає на
+магнітолі адресу шлюзу. У PuTTY:
+
+```sh
+cd /var/opt/hmi/data/rw/NbtAndroidAutoRT && LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib ./nbt_reset `cat gateway`
+```
+
+Команда відправляє через шлюз машини діагностичний hard reset (UDS `11 01`) на головний блок, так само як reset блока з
+діагностики. Відповідь буде `reset accepted (51 01)`, після чого SSH-з'єднання обірветься, а NBT запуститься знову
+за 1–2 хвилини.
+
+**Без цього пакета:** потримай кнопку живлення iDrive приблизно 30 с або зроби reset блока з діагностики (ISTA,
+Tool32 `STEUERGERAETE_RESET`, E-Sys).
 
 ## Застереження
 

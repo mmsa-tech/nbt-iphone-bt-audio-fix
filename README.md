@@ -68,8 +68,10 @@ CarPlay / Android Auto projects that work over USB are not affected.
 ## Requirements
 
 - BMW with the **original NBT** (not NBT Evo, not CIC).
-- **SSH root access** to the NBT (it must be unlocked once, for example with FeatureInstaller or through the debug
-  serial port: [guide](https://github.com/valinet/nbt-android-auto/blob/main/docs/SSH-ACCESS-SERIAL.md)).
+- **SSH root access** to the NBT. It is closed from the factory and has to be unlocked once. One of the methods:
+  through the debug serial port (UART) of the head unit's Jacinto board,
+  [guide](https://github.com/valinet/nbt-android-auto/blob/main/docs/SSH-ACCESS-SERIAL.md) (not tested by the author of
+  this repository). There are many other methods to unlock SSH on the NBT.
 - A Windows laptop with an **ENET cable** (the NBT answers at `169.254.199.99`), ignition on.
 - [PuTTY](https://www.putty.org/) (`putty.exe` and `plink.exe`) and [Python 3](https://www.python.org/downloads/).
 
@@ -134,7 +136,7 @@ cd /fs/sda0/opt/conn/lib && mv -f iofs-mediabt.so.new iofs-mediabt.so && cksum i
   instead of being overwritten; the other name keeps the original.
 - The original stays next to it as `iofs-mediabt.so.orig`.
 
-Then restart the head unit: hold the iDrive power button for about 30 s, or a diagnostic ECU reset.
+Then restart the head unit (see [Restarting the head unit](#restarting-the-head-unit)).
 
 ## 5. Check
 
@@ -154,16 +156,29 @@ uses it.
 mount -uw /fs/sda0 && cd /fs/sda0/opt/conn/lib && cp iofs-mediabt.so.orig iofs-mediabt.so.new && chmod 775 iofs-mediabt.so.new && mv -f iofs-mediabt.so.new iofs-mediabt.so && cksum iofs-mediabt.so; cd /; mount -ur /fs/sda0
 ```
 
-It must print `658015005`; then restart the head unit. Without the `.orig` file: `python patch_mediabt.py
+It must print `658015005`; then [restart the head unit](#restarting-the-head-unit). Without the `.orig` file: `python patch_mediabt.py
 iofs-mediabt-noiap.so --revert` makes the original again from the patched file. A software update of the NBT (I-Stufe)
 also brings the original back; the patch then has to be applied again.
 
-## Credits
+## Restarting the head unit
 
-- [JayJay3071/nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto): found how the NBT decides "iPod over
-  Bluetooth" (`iap status` in the Bluetooth audio driver's device description).
-- [valinet/nbt-android-auto](https://github.com/valinet/nbt-android-auto): SSH through the debug serial port, and much
-  knowledge about the NBT.
+Never use `shutdown` on the NBT: on some units it left the head unit unable to start until the car battery was
+disconnected.
+
+**Over SSH**, if the [nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto) package (or its
+[valinet fork](https://github.com/valinet/nbt-android-auto)) is installed: it ships the `nbt_reset` tool and stores the
+gateway address on the head unit. In PuTTY:
+
+```sh
+cd /var/opt/hmi/data/rw/NbtAndroidAutoRT && LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib ./nbt_reset `cat gateway`
+```
+
+It sends the diagnostic hard reset (UDS `11 01`) to the head unit through the car's gateway, the same as an ECU reset
+from diagnostics. The answer is `reset accepted (51 01)`, then the SSH connection drops and the NBT starts again in
+1–2 minutes.
+
+**Without that package:** hold the iDrive power button for about 30 s, or do an ECU reset from diagnostics (ISTA,
+Tool32 `STEUERGERAETE_RESET`, E-Sys).
 
 ## Disclaimer
 
