@@ -164,19 +164,7 @@ iofs-mediabt-noiap.so --revert` знову робить оригінал з па
 Ніколи не використовуй на NBT `shutdown`: на деяких блоках після нього магнітола не запускалася, поки не відключили
 акумулятор.
 
-**Через SSH**, якщо встановлено пакет [nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto) (або його
-[форк від valinet](https://github.com/valinet/nbt-android-auto)): у ньому є програма `nbt_reset`, і він зберігає на
-магнітолі адресу шлюзу. У PuTTY:
-
-```sh
-cd /var/opt/hmi/data/rw/NbtAndroidAutoRT && LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib ./nbt_reset `cat gateway`
-```
-
-Команда відправляє через шлюз машини діагностичний hard reset (UDS `11 01`) на головний блок, так само як reset блока з
-діагностики. Відповідь буде `reset accepted (51 01)`, після чого SSH-з'єднання обірветься, а NBT запуститься знову
-за 1–2 хвилини.
-
-**Без цього пакета:** потримай кнопку живлення iDrive приблизно 30 с або зроби reset блока з діагностики (ISTA,
+Потримай кнопку живлення iDrive приблизно 30 с або зроби reset блока з діагностики (ISTA,
 Tool32 `STEUERGERAETE_RESET`, E-Sys).
 
 ## Застереження

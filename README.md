@@ -165,19 +165,7 @@ also brings the original back; the patch then has to be applied again.
 Never use `shutdown` on the NBT: on some units it left the head unit unable to start until the car battery was
 disconnected.
 
-**Over SSH**, if the [nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto) package (or its
-[valinet fork](https://github.com/valinet/nbt-android-auto)) is installed: it ships the `nbt_reset` tool and stores the
-gateway address on the head unit. In PuTTY:
-
-```sh
-cd /var/opt/hmi/data/rw/NbtAndroidAutoRT && LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib ./nbt_reset `cat gateway`
-```
-
-It sends the diagnostic hard reset (UDS `11 01`) to the head unit through the car's gateway, the same as an ECU reset
-from diagnostics. The answer is `reset accepted (51 01)`, then the SSH connection drops and the NBT starts again in
-1–2 minutes.
-
-**Without that package:** hold the iDrive power button for about 30 s, or do an ECU reset from diagnostics (ISTA,
+Hold the iDrive power button for about 30 s, or do an ECU reset from diagnostics (ISTA,
 Tool32 `STEUERGERAETE_RESET`, E-Sys).
 
 ## Disclaimer
