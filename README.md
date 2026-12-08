@@ -10,7 +10,7 @@ on the phone before. Android phones, and the same iPhone in other cars, do not h
 This repository explains why it happens and gives a small, checked patch that makes the NBT treat the iPhone as an
 ordinary Bluetooth player, the same way it treats an Android phone.
 
-> **Status:** works in one car (BMW F25 X3 with original NBT, iPhone 16 Pro Max), December 2026. Read the
+> **Status:** tested on a BMW X3 F25 LCI (facelift), 2016, with the original NBT and an iPhone 16 Pro Max, December 2026. Read the
 > [disclaimer](#disclaimer) first.
 
 ## Why it happens
