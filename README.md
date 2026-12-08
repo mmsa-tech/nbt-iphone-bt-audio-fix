@@ -1,4 +1,4 @@
-# BMW NBT: iPhone over Bluetooth always starts from the first song — fix
+# BMW NBT: iPhone over Bluetooth always starts Apple Music from the first song — fix
 
 🇺🇦 [Українська версія](README.uk.md)
 
@@ -28,10 +28,6 @@ The NBT has a special mode for Apple devices: **iPod over Bluetooth (iAP over Bl
 
 Simply stopping the iPod driver does not help: the media application still sees `iap supported`, waits for the iPod
 driver and plays nothing (calls still work). The decision has to be changed where it is made: in the description.
-
-The way the media application decides was found by the
-[nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto) project (it changes the same line the other way
-round, to make an Android phone look like an iPod).
 
 ## What the patch changes
 
